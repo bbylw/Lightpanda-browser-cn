@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightpanda - 为机器构建的 AI 原生浏览器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --accent: #f5a623;
+            --accent-hover: #e09513;
+            --border: #2a2a2a;
+            --success: #4ade80;
+            --code-bg: #0d0d0d;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), #e09513);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            background: var(--accent);
+            color: var(--bg-primary) !important;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(245, 166, 35, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            max-width: 900px;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--accent), #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Problems Section */
+        .problems {
+            background: var(--bg-secondary);
+        }
+
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .problem-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(245, 166, 35, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .problem-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .problem-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .problem-card ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .problem-card li {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            padding: 0.25rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .problem-card li::before {
+            content: '•';
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .feature-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent);
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        /* Performance Section */
+        .performance {
+            background: var(--bg-secondary);
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .performance-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .performance-card h3 {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .comparison {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .comparison-item {
+            text-align: center;
+        }
+
+        .comparison-bar {
+            width: 80px;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .comparison-bar.lightpanda {
+            height: 60px;
+            background: linear-gradient(180deg, var(--accent), #e09513);
+        }
+
+        .comparison-bar.chrome {
+            height: 200px;
+            background: var(--border);
+        }
+
+        .comparison-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .comparison-value.lightpanda {
+            color: var(--accent);
+        }
+
+        .comparison-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .performance-badge {
+            display: inline-block;
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Code Section */
+        .code-section {
+            background: var(--code-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .code-header {
+            background: var(--bg-card);
+            padding: 1rem 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background: #ff5f56; }
+        .code-dot.yellow { background: #ffbd2e; }
+        .code-dot.green { background: #27c93f; }
+
+        .code-content {
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .code-content pre {
+            margin: 0;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .code-content code {
+            color: var(--text-primary);
+        }
+
+        .code-keyword { color: #ff79c6; }
+        .code-string { color: #f1fa8c; }
+        .code-function { color: #50fa7b; }
+        .code-comment { color: #6272a4; }
+        .code-number { color: #bd93f9; }
+
+        /* Testimonials */
+        .testimonials {
+            background: var(--bg-secondary);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .testimonial-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #e09513);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-primary);
+        }
+
+        .testimonial-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .testimonial-info span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .testimonial-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Docs Section */
+        .docs-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .docs-tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .docs-tab:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .docs-tab.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        .docs-content {
+            display: none;
+        }
+
+        .docs-content.active {
+            display: block;
+        }
+
+        .docs-section h3 {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .docs-section h4 {
+            font-size: 1.1rem;
+            margin: 1.5rem 0 0.75rem;
+            color: var(--accent);
+        }
+
+        .docs-section p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .docs-section ul, .docs-section ol {
+            color: var(--text-secondary);
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .docs-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .docs-section code {
+            background: var(--bg-card);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: var(--accent);
+        }
+
+        .docs-section pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        .docs-section pre code {
+            background: none;
+            padding: 0;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-bottom p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-stats {
+                gap: 2rem;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">🐼</div>
+                Lightpanda
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">特性</a></li>
+                <li><a href="#performance">性能</a></li>
+                <li><a href="#docs">文档</a></li>
+                <li><a href="https://github.com/lightpanda-io/browser" target="_blank">GitHub</a></li>
+                <li><a href="#docs" class="nav-cta">开始使用</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            Beta 版本现已可用
+        </div>
+        <h1>
+            第一款为机器而非人类<br>
+            构建的<span class="highlight">浏览器</span>
+        </h1>
+        <p class="hero-subtitle">
+            10倍更快。10倍更少内存。即时启动。
+            专为 AI 代理、LLM 训练和 Web 自动化设计。
+        </p>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-value">11x</div>
+                <div class="stat-label">更快执行</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">9x</div>
+                <div class="stat-label">更少内存</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">0s</div>
+                <div class="stat-label">启动时间</div>
+            </div>
+        </div>
+        <div class="hero-cta">
+            <a href="#docs" class="btn btn-primary">开始使用</a>
+            <a href="https://github.com/lightpanda-io/browser" target="_blank" class="btn btn-secondary">查看 GitHub</a>
+        </div>
+    </section>
+
+    <!-- Problems Section -->
+    <section class="problems" id="problems">
+        <div class="section-header">
+            <h2>Web 自动化正在被束缚</h2>
+            <p>Web 浏览器缺乏 AI 工作负载所需的速度、稳定性和安全性</p>
+        </div>
+        <div class="problems-grid">
+            <div class="problem-card">
+                <div class="problem-icon">☁️</div>
+                <h3>Chrome 不是为云而生</h3>
+                <p>在云端运行 Chrome 既昂贵又缓慢。</p>
+                <ul>
+                    <li>你正在为人们而非系统付费</li>
+                    <li>数十年的代码包袱</li>
+                    <li>资源占用巨大</li>
+                </ul>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">⏱️</div>
+                <h3>浏览器缓慢且脆弱</h3>
+                <p>实时自动化不应该等待浏览器。</p>
+                <ul>
+                    <li>Chrome 启动需要数秒</li>
+                    <li>每个进程都会累积延迟</li>
+                    <li>不稳定且容易崩溃</li>
+                </ul>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">🔒</div>
+                <h3>共享状态是安全风险</h3>
+                <p>自动化需要隔离的环境。</p>
+                <ul>
+                    <li>持久化状态跨任务保留</li>
+                    <li>Cookies 和会话泄露</li>
+                    <li>难以保证完全隔离</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <div class="section-header">
+            <h2>AI 代理值得好 100 倍的浏览器</h2>
+            <p>从头开始构建，专注于性能和可靠性</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-number">01</div>
+                <h3>从零构建</h3>
+                <p>不依赖现有浏览器，真正的全新实现。</p>
+                <ul class="feature-list">
+                    <li>不基于 Chromium、Blink 或 WebKit</li>
+                    <li>自主控制的完整技术栈</li>
+                    <li>专为无头场景优化</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">02</div>
+                <h3>使用 Zig 编写</h3>
+                <p>采用注重性能的低级系统编程语言。</p>
+                <ul class="feature-list">
+                    <li>极致的性能和效率</li>
+                    <li>低内存占用</li>
+                    <li>现代系统编程范式</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">03</div>
+                <h3>专注且明确</h3>
+                <p>专为无头操作而设计，没有渲染开销。</p>
+                <ul class="feature-list">
+                    <li>无图形渲染负担</li>
+                    <li>即时启动</li>
+                    <li>完全可嵌入</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Section -->
+    <section class="performance" id="performance">
+        <div class="section-header">
+            <h2>性能对比</h2>
+            <p>在 AWS EC2 m5.large 实例上使用 Puppeteer 请求 100 个本地网页的测试结果</p>
+        </div>
+        <div class="performance-grid">
+            <div class="performance-card">
+                <h3>执行时间</h3>
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <div class="comparison-bar lightpanda"></div>
+                        <div class="comparison-value lightpanda">2.3s</div>
+                        <div class="comparison-label">Lightpanda</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-bar chrome"></div>
+                        <div class="comparison-value">25.2s</div>
+                        <div class="comparison-label">Chrome</div>
+                    </div>
+                </div>
+                <span class="performance-badge">11x 更快</span>
+            </div>
+            <div class="performance-card">
+                <h3>内存峰值</h3>
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <div class="comparison-bar lightpanda"></div>
+                        <div class="comparison-value lightpanda">24MB</div>
+                        <div class="comparison-label">Lightpanda</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-bar chrome"></div>
+                        <div class="comparison-value">207MB</div>
+                        <div class="comparison-label">Chrome</div>
+                    </div>
+                </div>
+                <span class="performance-badge">9x 更少内存</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases -->
+    <section>
+        <div class="section-header">
+            <h2>适用场景</h2>
+            <p>无论规模大小，Lightpanda 都能胜任</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-number">🕷️</div>
+                <h3>大规模爬虫</h3>
+                <p>处理资源密集型的网页抓取任务。</p>
+                <ul class="feature-list">
+                    <li>极低的 CPU 和内存占用</li>
+                    <li>支持并发请求</li>
+                    <li>遵守 robots.txt</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">🤖</div>
+                <h3>构建 AI 代理</h3>
+                <p>为 AI 代理赋予 Web 能力。</p>
+                <ul class="feature-list">
+                    <li>即时启动</li>
+                    <li>完全可嵌入</li>
+                    <li>CDP 协议兼容</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">⚡</div>
+                <h3>自动化任何网站</h3>
+                <p>将任何网站转换为程序化接口。</p>
+                <ul class="feature-list">
+                    <li>JavaScript 执行</li>
+                    <li>Web API 支持</li>
+                    <li>Playwright/Puppeteer 兼容</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start Code -->
+    <section class="performance">
+        <div class="section-header">
+            <h2>快速开始</h2>
+            <p>几行代码即可开始使用</p>
+        </div>
+        <div class="code-section">
+            <div class="code-header">
+                <span class="code-dot red"></span>
+                <span class="code-dot yellow"></span>
+                <span class="code-dot green"></span>
+                <span style="margin-left: 1rem; color: var(--text-muted); font-size: 0.85rem;">index.js</span>
+            </div>
+            <div class="code-content">
+                <pre><code><span class="code-keyword">import</span> { lightpanda } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
+<span class="code-keyword">import</span> puppeteer <span class="code-keyword">from</span> <span class="code-string">'puppeteer-core'</span>;
+
+<span class="code-keyword">const</span> <span class="code-function">lpdopts</span> = {
+  host: <span class="code-string">'127.0.0.1'</span>,
+  port: <span class="code-number">9222</span>,
+};
+
+<span class="code-keyword">const</span> <span class="code-function">proc</span> = <span class="code-keyword">await</span> lightpanda.<span class="code-function">serve</span>(lpdopts);
+
+<span class="code-keyword">const</span> <span class="code-function">browser</span> = <span class="code-keyword">await</span> puppeteer.<span class="code-function">connect</span>({
+  browserWSEndpoint: <span class="code-string">`ws://${lpdopts.host}:${lpdopts.port}`</span>,
+});
+
+<span class="code-keyword">const</span> <span class="code-function">page</span> = <span class="code-keyword">await</span> browser.<span class="code-function">newPage</span>();
+<span class="code-keyword">await</span> page.<span class="code-function">goto</span>(<span class="code-string">'https://example.com'</span>);
+
+<span class="code-comment">// 你的自动化代码...</span></code></pre>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="#docs" class="btn btn-primary">查看完整文档</a>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="section-header">
+            <h2>开发者评价</h2>
+            <p>看看社区怎么说</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="testimonial-avatar">GR</div>
+                    <div class="testimonial-info">
+                        <h4>Guillermo Rauch</h4>
+                        <span>@rauchg</span>
+                    </div>
+                </div>
+                <p>"说到成本效益，你可能更适合使用专门的云浏览器运行时，比如 @lightpanda_io"</p>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="testimonial-avatar">SC</div>
+                    <div class="testimonial-info">
+                        <h4>Sébastien Chopin</h4>
+                        <span>@Atinux</span>
+                    </div>
+                </div>
+                <p>"一个用 Zig 重写的开源无头浏览器，专为 AI 和自动化设计。比 Chrome 少 9 倍内存占用，快 11 倍执行速度。非常令人兴奋。"</p>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="testimonial-avatar">MH</div>
+                    <div class="testimonial-info">
+                        <h4>Mitchell Hashimoto</h4>
+                        <span>@mitchellh</span>
+                    </div>
+                </div>
+                <p>"Lightpanda 是一个很酷的项目，刚刚发布了。还有 @steeve ZML！"</p>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="testimonial-avatar">AO</div>
+                    <div class="testimonial-info">
+                        <h4>Asher</h4>
+                        <span>@asher_on_it_all</span>
+                    </div>
+                </div>
+                <p>"@lightpanda_io 将会改变世界。我敢打赌！！！我不明白为什么没听到更多关于他们浏览器的消息。- CDP 支持 - 大部分功能已支持 - 大部分网站可用 - 内存占用极低 - 速度快得惊人"</p>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="testimonial-avatar">PS</div>
+                    <div class="testimonial-info">
+                        <h4>Peter Steinberger</h4>
+                        <span>@steipete</span>
+                    </div>
+                </div>
+                <p>"哇，他们用 Zig 写了一个全新的浏览器。github.com/lightpanda-io/..."</p>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="testimonial-avatar">GA</div>
+                    <div class="testimonial-info">
+                        <h4>GAM</h4>
+                        <span>@Gatindogbe</span>
+                    </div>
+                </div>
+                <p>"我们在 @amanni_xyz 浏览器中使用 @lightpanda_io 进行无头请求。它目前是基于代理的导航中最快、最高效的解决方案。"</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documentation -->
+    <section id="docs">
+        <div class="section-header">
+            <h2>文档</h2>
+            <p>在 10 分钟内设置好你的第一个 Lightpanda 项目</p>
+        </div>
+        
+        <div class="docs-tabs">
+            <button class="docs-tab active" onclick="showTab('install')">安装</button>
+            <button class="docs-tab" onclick="showTab('quickstart')">快速开始</button>
+            <button class="docs-tab" onclick="showTab('cli')">命令行</button>
+            <button class="docs-tab" onclick="showTab('features')">功能特性</button>
+        </div>
+
+        <div id="install" class="docs-content active">
+            <div class="docs-section">
+                <h3>安装和设置</h3>
+                
+                <h4>前置要求</h4>
+                <p>你需要在计算机上安装 Node.js。</p>
+
+                <h4>初始化 Node.js 项目</h4>
+                <pre><code>mkdir hn-scraper && cd hn-scraper && npm init</code></pre>
+
+                <h4>安装 Lightpanda</h4>
+                <pre><code>npm install --save @lightpanda/browser
+<span class="code-comment"># 或者使用 yarn</span>
+yarn add @lightpanda/browser
+<span class="code-comment"># 或者使用 pnpm</span>
+pnpm add @lightpanda/browser</code></pre>
+
+                <h4>安装二进制文件</h4>
+                <p><strong>Linux x86_64:</strong></p>
+                <pre><code>curl -L -o lightpanda https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-x86_64-linux && chmod a+x ./lightpanda</code></pre>
+                
+                <p><strong>MacOS aarch64:</strong></p>
+                <pre><code>curl -L -o lightpanda https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-aarch64-macos && chmod a+x ./lightpanda</code></pre>
+
+                <p><strong>Docker:</strong></p>
+                <pre><code>docker run -d --name lightpanda -p 9222:9222 lightpanda/browser:nightly</code></pre>
+            </div>
+        </div>
+
+        <div id="quickstart" class="docs-content">
+            <div class="docs-section">
+                <h3>你的第一个测试</h3>
+                
+                <p>创建一个 <code>index.js</code> 文件：</p>
+                <pre><code><span class="code-string">'use strict'</span>
+
+<span class="code-keyword">import</span> { lightpanda } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
+<span class="code-keyword">import</span> puppeteer <span class="code-keyword">from</span> <span class="code-string">'puppeteer-core'</span>;
+
+<span class="code-keyword">const</span> lpdopts = {
+  host: <span class="code-string">'127.0.0.1'</span>,
+  port: <span class="code-number">9222</span>,
+};
+
+<span class="code-keyword">const</span> puppeteeropts = {
+  browserWSEndpoint: <span class="code-string">'ws://'</span> + lpdopts.host + <span class="code-string">':'</span> + lpdopts.port,
+};
+
+(<span class="code-keyword">async</span> () => {
+  <span class="code-comment">// 启动 Lightpanda 浏览器</span>
+  <span class="code-keyword">const</span> proc = <span class="code-keyword">await</span> lightpanda.serve(lpdopts);
+
+  <span class="code-comment">// 连接 Puppeteer</span>
+  <span class="code-keyword">const</span> browser = <span class="code-keyword">await</span> puppeteer.connect(puppeteeropts);
+  <span class="code-keyword">const</span> context = <span class="code-keyword">await</span> browser.createBrowserContext();
+  <span class="code-keyword">const</span> page = <span class="code-keyword">await</span> context.newPage();
+
+  <span class="code-comment">// 访问页面</span>
+  <span class="code-keyword">await</span> page.goto(<span class="code-string">"https://en.wikipedia.org/wiki/Web_browser"</span>);
+
+  <span class="code-comment">// 提取链接</span>
+  <span class="code-keyword">const</span> reflist = <span class="code-keyword">await</span> page.evaluate(() => {
+    <span class="code-keyword">return</span> Array.from(document.querySelectorAll(<span class="code-string">'.references a.external'</span>)).map(row => {
+      <span class="code-keyword">return</span> row.getAttribute(<span class="code-string">'href'</span>);
+    });
+  });
+
+  console.log(<span class="code-string">"所有参考链接"</span>, reflist);
+
+  <span class="code-comment">// 清理</span>
+  <span class="code-keyword">await</span> page.close();
+  <span class="code-keyword">await</span> context.close();
+  <span class="code-keyword">await</span> browser.disconnect();
+  proc.kill();
+})();</code></pre>
+
+                <p>运行脚本：</p>
+                <pre><code>node index.js</code></pre>
+            </div>
+        </div>
+
+        <div id="cli" class="docs-content">
+            <div class="docs-section">
+                <h3>命令行使用</h3>
+                
+                <h4>抓取 URL</h4>
+                <pre><code>./lightpanda fetch --obey_robots --log_format pretty --log_level info https://demo-browser.lightpanda.io/campfire-commerce/</code></pre>
+
+                <h4>启动 CDP 服务器</h4>
+                <pre><code>./lightpanda serve --obey_robots --log_format pretty --log_level info --host 127.0.0.1 --port 9222</code></pre>
+
+                <h4>环境变量</h4>
+                <p><code>LIGHTPANDA_DISABLE_TELEMETRY</code> - 禁用数据收集</p>
+                <pre><code>export LIGHTPANDA_DISABLE_TELEMETRY=true
+./lightpanda serve --host 127.0.0.1 --port 9222</code></pre>
+            </div>
+        </div>
+
+        <div id="features" class="docs-content">
+            <div class="docs-section">
+                <h3>功能特性</h3>
+                
+                <h4>已实现的核心功能</h4>
+                <ul>
+                    <li>✅ HTTP 加载器（Libcurl）</li>
+                    <li>✅ HTML 解析器（html5ever）</li>
+                    <li>✅ DOM 树</li>
+                    <li>✅ JavaScript 支持（V8 引擎）</li>
+                    <li>✅ DOM APIs</li>
+                    <li>✅ Ajax（XHR API、Fetch API）</li>
+                    <li>✅ DOM 输出</li>
+                    <li>✅ CDP/WebSocket 服务器</li>
+                    <li>✅ 点击操作、表单输入</li>
+                    <li>✅ Cookies、自定义 HTTP 头部</li>
+                    <li>✅ 代理支持、网络拦截</li>
+                    <li>✅ 遵守 robots.txt</li>
+                </ul>
+
+                <h4>技术栈</h4>
+                <ul>
+                    <li><strong>Zig 0.15.2</strong> - 主要编程语言</li>
+                    <li><strong>V8 引擎</strong> - JavaScript 执行</li>
+                    <li><strong>Libcurl</strong> - HTTP 请求</li>
+                    <li><strong>html5ever</strong> - HTML 解析</li>
+                </ul>
+
+                <h4>从源码构建</h4>
+                <pre><code>zig build run
+
+<span class="code-comment"># 或者使用 Make</span>
+make build
+make test</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="performance">
+        <div class="section-header">
+            <h2>关于 Lightpanda</h2>
+        </div>
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem;">
+                从头开始构建 Web 浏览器是一个巨大的挑战，很少有人尝试过。
+            </p>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem;">
+                我们接受了这个挑战，因为自动化和 AI 需要一个新的基础，而不是对旧技术栈的包装。
+            </p>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem;">
+                在我们之前的公司，我们每天抓取数百万网页，花了数年时间忍受使用 Chrome 扩展爬虫基础设施的痛苦。
+                我们知道唯一的真正解决方案是重新开始。
+            </p>
+            <p style="color: var(--text-primary); font-size: 1.2rem; line-height: 1.8; margin-bottom: 3rem;">
+                Lightpanda 在这里改变游戏规则。我们希望让开发者和企业能够用更少的资源做更多的事情。
+            </p>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--accent);">
+                雄心勃勃。非传统。<br>
+                才刚刚开始。
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>产品</h4>
+                <ul>
+                    <li><a href="#features">特性</a></li>
+                    <li><a href="#performance">性能</a></li>
+                    <li><a href="#docs">文档</a></li>
+                    <li><a href="https://github.com/lightpanda-io/browser/releases">下载</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>资源</h4>
+                <ul>
+                    <li><a href="https://github.com/lightpanda-io/browser">GitHub</a></li>
+                    <li><a href="https://github.com/lightpanda-io/demo">示例</a></li>
+                    <li><a href="https://hub.docker.com/r/lightpanda/browser">Docker</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>社区</h4>
+                <ul>
+                    <li><a href="https://github.com/lightpanda-io/browser/issues" target="_blank">Issues</a></li>
+                    <li><a href="https://github.com/lightpanda-io/browser/discussions" target="_blank">Discussions</a></li>
+                    <li><a href="https://x.com/lightpanda_io" target="_blank">X / Twitter</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>公司</h4>
+                <ul>
+                    <li><a href="https://lightpanda.io" target="_blank">官方网站</a></li>
+                    <li><a href="https://lightpanda.io/privacy-policy" target="_blank">隐私政策</a></li>
+                    <li><a href="mailto:contact@lightpanda.io">联系我们</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Copyright © 2026 Lightpanda - All rights reserved</p>
+            <div class="footer-links">
+                <a href="https://lightpanda.io/privacy-policy" target="_blank">隐私政策</a>
+                <a href="https://lightpanda.io" target="_blank">官方网站</a>
+                <a href="https://github.com/lightpanda-io/browser" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tab switching
+        function showTab(tabId) {
+            // Hide all content
+            document.querySelectorAll('.docs-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.docs-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(10, 10, 10, 0.95)';
+            } else {
+                nav.style.background = 'rgba(10, 10, 10, 0.8)';
+            }
+        });
+    </script>
+</body>
+</html>
