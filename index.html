@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Lightpanda - 为机器构建的 AI 原生浏览器</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +43,7 @@
             --radius-lg: 16px;
             --container: 1160px;
             --nav-height: 68px;
+            --nav-solid: #08090b;
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
             --font-mono: 'JetBrains Mono', 'SFMono-Regular', 'Fira Code', Consolas, 'Liberation Mono', monospace;
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -141,11 +142,17 @@
             box-shadow: 0 12px 32px -24px #000;
         }
 
+        a,
+        button {
+            -webkit-tap-highlight-color: transparent;
+        }
+
         .nav-container {
             max-width: var(--container);
             min-height: var(--nav-height);
             margin: 0 auto;
             padding: 0 clamp(1rem, 4vw, 2rem);
+            padding-inline: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left)) max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right));
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -235,10 +242,49 @@
             transform: translateY(-1px);
         }
 
+        .nav-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0;
+            color: var(--text-primary);
+            background: transparent;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+            transition: transform 0.25s var(--ease), opacity 0.2s var(--ease);
+        }
+
+        .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
         /* Layout */
         section {
             position: relative;
             padding: clamp(3.75rem, 7vw, 6.5rem) clamp(1.25rem, 4vw, 2rem);
+            padding-inline: max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-left)) max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-right));
         }
 
         section > * {
@@ -380,6 +426,10 @@
             max-width: 640px;
             margin-bottom: clamp(2rem, 5vh, 2.75rem);
             text-wrap: pretty;
+        }
+
+        .nowrap {
+            white-space: nowrap;
         }
 
         .hero-stats {
@@ -617,6 +667,16 @@
         .feature-card p,
         .testimonial-card > p {
             text-wrap: pretty;
+        }
+
+        .hero-subtitle,
+        .section-header p,
+        .problem-card p,
+        .feature-card p,
+        .testimonial-card > p,
+        .about-lead {
+            word-break: auto-phrase;
+            line-break: strict;
         }
 
         .feature-list {
@@ -941,6 +1001,8 @@
             background: linear-gradient(180deg, #0b0d11 0%, #08090b 100%);
             border-top: 1px solid var(--border);
             padding: clamp(3rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 2rem) 2rem;
+            padding-inline: max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-left)) max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-right));
+            padding-bottom: calc(2rem + env(safe-area-inset-bottom));
         }
 
         .footer-content {
@@ -1017,8 +1079,29 @@
                 gap: 1rem;
             }
 
-            .nav-links li:nth-child(-n + 3) {
-                display: none;
+            .nav-links a {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+            }
+
+            .copy-btn {
+                min-height: 36px;
+            }
+
+            .code-content {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+                scrollbar-width: thin;
+            }
+
+            .footer-section li {
+                margin-bottom: 0.15rem;
+            }
+
+            .footer-section a {
+                display: inline-block;
+                padding-block: 0.4rem;
             }
 
             .hero {
@@ -1036,9 +1119,108 @@
             }
         }
 
+        @media (max-width: 700px) {
+            .nav-container {
+                padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+            }
+
+            .nav-toggle {
+                display: inline-flex;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.15rem;
+                padding: 0.7rem max(1rem, env(safe-area-inset-left)) calc(0.9rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-right));
+                background: var(--nav-solid);
+                border-bottom: 1px solid var(--border);
+                box-shadow: 0 28px 44px -32px rgba(0, 0, 0, 0.7);
+                max-height: calc(100vh - var(--nav-height));
+                max-height: calc(100dvh - var(--nav-height));
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-10px);
+                pointer-events: none;
+                transition: opacity 0.22s var(--ease), transform 0.22s var(--ease), visibility 0.22s;
+            }
+
+            nav.nav-open .nav-links {
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                pointer-events: auto;
+            }
+
+            .nav-links li {
+                display: block;
+            }
+
+            .nav-links a {
+                display: flex;
+                align-items: center;
+                min-height: 44px;
+                padding: 0.55rem 0.8rem;
+                border-radius: 8px;
+                font-size: 0.95rem;
+            }
+
+            .nav-links a:not(.nav-cta)::after {
+                display: none;
+            }
+
+            .nav-links a:not(.nav-cta):active {
+                background: rgba(255, 255, 255, 0.06);
+            }
+
+            .nav-cta {
+                justify-content: center;
+                margin-top: 0.35rem;
+            }
+
+            .btn {
+                min-height: 48px;
+            }
+
+            .footer-section li {
+                margin-bottom: 0.1rem;
+            }
+
+            .footer-section a {
+                display: inline-block;
+                padding-block: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            .footer-links {
+                gap: 0.35rem 1.25rem;
+            }
+
+            .footer-links a {
+                display: inline-block;
+                padding-block: 0.5rem;
+            }
+
+            .copy-btn {
+                min-height: 36px;
+            }
+
+            .code-content {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+                scrollbar-width: thin;
+            }
+        }
+
         @media (max-width: 640px) {
             section {
-                padding: clamp(3rem, 9vw, 4rem) 1.25rem;
+                padding-block: clamp(3rem, 9vw, 4rem);
             }
 
             .hero h1 {
@@ -1111,10 +1293,6 @@
                 font-size: 0.82rem;
             }
 
-            .stat-item + .stat-item::before {
-                display: none;
-            }
-
             .comparison {
                 gap: 1.25rem;
             }
@@ -1128,6 +1306,86 @@
             .footer-content {
                 grid-template-columns: 1fr;
                 gap: 1.75rem;
+            }
+        }
+
+        @media (max-width: 430px) {
+            body {
+                line-height: 1.75;
+            }
+
+            .hero h1 {
+                font-size: clamp(1.7rem, 8.4vw, 2.1rem);
+                line-height: 1.14;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                line-height: 1.7;
+            }
+
+            .hero-stats {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0;
+                width: 100%;
+                max-width: 360px;
+            }
+
+            .stat-item {
+                padding: 0 0.2rem;
+            }
+
+            .stat-item + .stat-item::before {
+                left: 0;
+            }
+
+            .section-header h2 {
+                font-size: 1.55rem;
+            }
+
+            .code-header {
+                gap: 0.4rem;
+                padding: 0.6rem 0.7rem;
+            }
+
+            .code-filename {
+                margin-left: 0.4rem;
+                max-width: 34%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .copy-btn {
+                padding: 0.3rem 0.55rem;
+                font-size: 0.7rem;
+            }
+
+            .code-content {
+                padding: 1rem;
+            }
+        }
+
+        @media (hover: none) {
+            .btn:active {
+                transform: translateY(0) scale(0.98);
+            }
+
+            .problem-card:active,
+            .feature-card:active,
+            .testimonial-card:active {
+                transform: scale(0.995);
+                border-color: var(--accent-border);
+            }
+
+            .copy-btn:active {
+                transform: scale(0.95);
+            }
+
+            .footer-section a:active,
+            .footer-links a:active {
+                opacity: 0.7;
             }
         }
 
@@ -1150,6 +1408,7 @@
                 --border-strong: #d3cabd;
                 --success: #157347;
                 --success-soft: rgba(21, 115, 71, 0.10);
+                --nav-solid: #faf8f4;
             }
 
             body {
@@ -1286,6 +1545,10 @@
             .footer-section a:hover {
                 color: var(--accent-hover);
             }
+
+            .nav-links a:not(.nav-cta):active {
+                background: rgba(22, 24, 28, 0.05);
+            }
         }
 
         @media (prefers-color-scheme: light) and (hover: hover) {
@@ -1325,13 +1588,18 @@
                 <div class="logo-icon" aria-hidden="true">🐼</div>
                 Lightpanda
             </a>
-            <ul class="nav-links">
+            <ul class="nav-links" id="nav-menu">
                 <li><a href="#features">特性</a></li>
                 <li><a href="#performance">性能</a></li>
                 <li><a href="https://lightpanda.io/docs/" target="_blank" rel="noopener">文档</a></li>
                 <li><a href="https://github.com/lightpanda-io/browser" target="_blank" rel="noopener">GitHub</a></li>
                 <li><a href="https://lightpanda.io/docs/" target="_blank" rel="noopener" class="nav-cta">开始使用</a></li>
             </ul>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="打开菜单">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
     </nav>
 
@@ -1348,8 +1616,7 @@
             构建的<span class="highlight">浏览器</span>
         </h1>
         <p class="hero-subtitle">
-            9 倍更快。16 倍更少内存。即时启动。
-            专为 AI Agent、LLM 训练和 Web 自动化设计。
+            9 倍更快。16 倍更少内存。<span class="nowrap">即时启动</span>。专为 AI Agent、LLM 训练和 Web 自动化设计。
         </p>
         <div class="hero-stats">
             <div class="stat-item">
@@ -1572,7 +1839,7 @@
                 <span class="code-dot green"></span>
                 <span class="code-filename">index.js</span>
             </div>
-            <div class="code-content">
+            <div class="code-content" tabindex="0" role="region" aria-label="index.js 代码示例">
                 <pre><code><span class="code-keyword">import</span> { CDPServer } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
 <span class="code-keyword">import</span> puppeteer <span class="code-keyword">from</span> <span class="code-string">'puppeteer-core'</span>;
 
@@ -1779,6 +2046,43 @@ console.<span class="code-function">log</span>(quote);
                 };
                 updateNav();
                 window.addEventListener('scroll', updateNav, { passive: true });
+            }
+
+            // Mobile menu
+            var navToggle = document.querySelector('.nav-toggle');
+            var navMenu = document.getElementById('nav-menu');
+
+            if (nav && navToggle && navMenu) {
+                var setMenu = function (open) {
+                    nav.classList.toggle('nav-open', open);
+                    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    navToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+                };
+
+                navToggle.addEventListener('click', function () {
+                    setMenu(!nav.classList.contains('nav-open'));
+                });
+
+                navMenu.addEventListener('click', function (event) {
+                    if (event.target.closest('a')) setMenu(false);
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (nav.classList.contains('nav-open') && !nav.contains(event.target)) {
+                        setMenu(false);
+                    }
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && nav.classList.contains('nav-open')) {
+                        setMenu(false);
+                        navToggle.focus();
+                    }
+                });
+
+                window.addEventListener('resize', function () {
+                    if (window.innerWidth > 700) setMenu(false);
+                });
             }
 
             // Copy-to-clipboard for code blocks
