@@ -787,23 +787,23 @@
     <section class="hero">
         <div class="hero-badge">
             <span class="dot"></span>
-            Beta 版本现已可用
+            v1.0 现已可用
         </div>
         <h1>
             第一款为机器而非人类<br>
             构建的<span class="highlight">浏览器</span>
         </h1>
         <p class="hero-subtitle">
-            10倍更快。10倍更少内存。即时启动。
+            9 倍更快。16 倍更少内存。即时启动。
             专为 AI 代理、LLM 训练和 Web 自动化设计。
         </p>
         <div class="hero-stats">
             <div class="stat-item">
-                <div class="stat-value">11x</div>
+                <div class="stat-value">9x</div>
                 <div class="stat-label">更快执行</div>
             </div>
             <div class="stat-item">
-                <div class="stat-value">9x</div>
+                <div class="stat-value">16x</div>
                 <div class="stat-label">更少内存</div>
             </div>
             <div class="stat-item">
@@ -894,6 +894,16 @@
                     <li>完全可嵌入</li>
                 </ul>
             </div>
+            <div class="feature-card">
+                <div class="feature-number">04</div>
+                <h3>Agent 原生</h3>
+                <p>在同一进程内用自然语言驱动浏览器。</p>
+                <ul class="feature-list">
+                    <li>内置 Agent 模式</li>
+                    <li>原生 MCP 服务器</li>
+                    <li>导出可重放的 PandaScript</li>
+                </ul>
+            </div>
         </div>
     </section>
 
@@ -901,40 +911,56 @@
     <section class="performance" id="performance">
         <div class="section-header">
             <h2>性能对比</h2>
-            <p>在 AWS EC2 m5.large 实例上使用 Puppeteer 请求 100 个本地网页的测试结果</p>
+            <p>在 AWS m5.xlarge 实例上抓取 933 个真实网页（25 个并行任务）的测试结果</p>
         </div>
         <div class="performance-grid">
             <div class="performance-card">
-                <h3>执行时间</h3>
+                <h3>爬取执行时间</h3>
                 <div class="comparison">
                     <div class="comparison-item">
                         <div class="comparison-bar lightpanda"></div>
-                        <div class="comparison-value lightpanda">2.3s</div>
+                        <div class="comparison-value lightpanda">4.8s</div>
                         <div class="comparison-label">Lightpanda</div>
                     </div>
                     <div class="comparison-item">
                         <div class="comparison-bar chrome"></div>
-                        <div class="comparison-value">25.2s</div>
+                        <div class="comparison-value">46.7s</div>
                         <div class="comparison-label">Chrome</div>
                     </div>
                 </div>
-                <span class="performance-badge">11x 更快</span>
+                <span class="performance-badge">9x 更快</span>
             </div>
             <div class="performance-card">
                 <h3>内存峰值</h3>
                 <div class="comparison">
                     <div class="comparison-item">
                         <div class="comparison-bar lightpanda"></div>
-                        <div class="comparison-value lightpanda">24MB</div>
+                        <div class="comparison-value lightpanda">123MB</div>
                         <div class="comparison-label">Lightpanda</div>
                     </div>
                     <div class="comparison-item">
                         <div class="comparison-bar chrome"></div>
-                        <div class="comparison-value">207MB</div>
+                        <div class="comparison-value">2.0GB</div>
                         <div class="comparison-label">Chrome</div>
                     </div>
                 </div>
-                <span class="performance-badge">9x 更少内存</span>
+                <span class="performance-badge">16x 更少内存</span>
+            </div>
+            <div class="performance-card">
+                <h3>单页自动化（100 次）</h3>
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <div class="comparison-bar lightpanda"></div>
+                        <div class="comparison-value lightpanda">16ms</div>
+                        <div class="comparison-label">Lightpanda</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-bar chrome"></div>
+                        <div class="comparison-value">185ms</div>
+                        <div class="comparison-label">Chrome</div>
+                    </div>
+                </div>
+                <span class="performance-badge">11x 更快</span>
             </div>
         </div>
     </section>
@@ -962,8 +988,8 @@
                 <p>为 AI 代理赋予 Web 能力。</p>
                 <ul class="feature-list">
                     <li>即时启动</li>
-                    <li>完全可嵌入</li>
-                    <li>CDP 协议兼容</li>
+                    <li>原生 MCP 支持</li>
+                    <li>CDP / WebDriver 兼容</li>
                 </ul>
             </div>
             <div class="feature-card">
@@ -993,24 +1019,28 @@
                 <span style="margin-left: 1rem; color: var(--text-muted); font-size: 0.85rem;">index.js</span>
             </div>
             <div class="code-content">
-                <pre><code><span class="code-keyword">import</span> { lightpanda } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
+                <pre><code><span class="code-keyword">import</span> { CDPServer } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
 <span class="code-keyword">import</span> puppeteer <span class="code-keyword">from</span> <span class="code-string">'puppeteer-core'</span>;
 
-<span class="code-keyword">const</span> <span class="code-function">lpdopts</span> = {
-  host: <span class="code-string">'127.0.0.1'</span>,
-  port: <span class="code-number">9222</span>,
-};
-
-<span class="code-keyword">const</span> <span class="code-function">proc</span> = <span class="code-keyword">await</span> lightpanda.<span class="code-function">serve</span>(lpdopts);
+<span class="code-comment">// 在本地空闲端口启动 Lightpanda</span>
+<span class="code-keyword">const</span> <span class="code-function">server</span> = <span class="code-keyword">await</span> CDPServer.<span class="code-function">launch</span>();
 
 <span class="code-keyword">const</span> <span class="code-function">browser</span> = <span class="code-keyword">await</span> puppeteer.<span class="code-function">connect</span>({
-  browserWSEndpoint: <span class="code-string">`ws://${lpdopts.host}:${lpdopts.port}`</span>,
+  browserWSEndpoint: server.wsEndpoint,
 });
 
-<span class="code-keyword">const</span> <span class="code-function">page</span> = <span class="code-keyword">await</span> browser.<span class="code-function">newPage</span>();
-<span class="code-keyword">await</span> page.<span class="code-function">goto</span>(<span class="code-string">'https://example.com'</span>);
+<span class="code-keyword">const</span> <span class="code-function">context</span> = <span class="code-keyword">await</span> browser.<span class="code-function">createBrowserContext</span>();
+<span class="code-keyword">const</span> <span class="code-function">page</span> = <span class="code-keyword">await</span> context.<span class="code-function">newPage</span>();
 
-<span class="code-comment">// 你的自动化代码...</span></code></pre>
+<span class="code-keyword">await</span> page.<span class="code-function">goto</span>(<span class="code-string">'https://quotes.toscrape.com/js/'</span>);
+
+<span class="code-keyword">const</span> <span class="code-function">quote</span> = <span class="code-keyword">await</span> page.<span class="code-function">$eval</span>(<span class="code-string">'.quote .text'</span>, el =&gt; el.textContent);
+console.<span class="code-function">log</span>(quote);
+
+<span class="code-keyword">await</span> page.<span class="code-function">close</span>();
+<span class="code-keyword">await</span> context.<span class="code-function">close</span>();
+<span class="code-keyword">await</span> browser.<span class="code-function">disconnect</span>();
+<span class="code-keyword">await</span> server.<span class="code-function">close</span>();</code></pre>
             </div>
         </div>
         <div style="text-align: center; margin-top: 2rem;">
@@ -1099,104 +1129,156 @@
             <button class="docs-tab active" onclick="showTab('install')">安装</button>
             <button class="docs-tab" onclick="showTab('quickstart')">快速开始</button>
             <button class="docs-tab" onclick="showTab('cli')">命令行</button>
+            <button class="docs-tab" onclick="showTab('agent')">Agent 与 MCP</button>
             <button class="docs-tab" onclick="showTab('features')">功能特性</button>
         </div>
 
         <div id="install" class="docs-content active">
             <div class="docs-section">
                 <h3>安装和设置</h3>
-                
+
                 <h4>前置要求</h4>
-                <p>你需要在计算机上安装 Node.js。</p>
+                <p>Puppeteer / Playwright（JavaScript）需要 Node.js 22.23.4 或更高版本。</p>
 
                 <h4>初始化 Node.js 项目</h4>
-                <pre><code>mkdir hn-scraper && cd hn-scraper && npm init</code></pre>
+                <pre><code>npm init -y
+npm pkg set type=module
+npm install --save puppeteer-core @lightpanda/browser</code></pre>
 
-                <h4>安装 Lightpanda</h4>
-                <pre><code>npm install --save @lightpanda/browser
-<span class="code-comment"># 或者使用 yarn</span>
-yarn add @lightpanda/browser
-<span class="code-comment"># 或者使用 pnpm</span>
-pnpm add @lightpanda/browser</code></pre>
+                <h4>包管理器</h4>
+                <pre><code>brew install lightpanda-io/browser/lightpanda
+yay -S lightpanda-nightly-bin
+nix run github:lightpanda-io/browser -- --help</code></pre>
 
-                <h4>安装二进制文件</h4>
+                <h4>下载 nightly 二进制文件</h4>
                 <p><strong>Linux x86_64:</strong></p>
                 <pre><code>curl -L -o lightpanda https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-x86_64-linux && chmod a+x ./lightpanda</code></pre>
-                
+
+                <p><strong>Linux aarch64:</strong></p>
+                <pre><code>curl -L -o lightpanda https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-aarch64-linux && chmod a+x ./lightpanda</code></pre>
+
                 <p><strong>MacOS aarch64:</strong></p>
                 <pre><code>curl -L -o lightpanda https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-aarch64-macos && chmod a+x ./lightpanda</code></pre>
 
+                <p><strong>MacOS x86_64:</strong></p>
+                <pre><code>curl -L -o lightpanda https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-x86_64-macos && chmod a+x ./lightpanda</code></pre>
+
                 <p><strong>Docker:</strong></p>
-                <pre><code>docker run -d --name lightpanda -p 9222:9222 lightpanda/browser:nightly</code></pre>
+                <pre><code>docker run -d --name lightpanda -p 127.0.0.1:9222:9222 lightpanda/browser:latest</code></pre>
+
+                <h4>Windows + WSL2</h4>
+                <p>没有原生 Windows 二进制文件，请在 WSL 内按 Linux 步骤安装；WSL 会自动转发 <code>localhost:9222</code>。</p>
             </div>
         </div>
 
         <div id="quickstart" class="docs-content">
             <div class="docs-section">
                 <h3>你的第一个测试</h3>
-                
-                <p>创建一个 <code>index.js</code> 文件：</p>
+
+                <p>下面的脚本会打开 <code>quotes.toscrape.com/js</code> 并打印第一条名言。这些名言由 JavaScript 渲染，Lightpanda 会在脚本读取页面前执行 JavaScript。</p>
+
+                <p><strong>Puppeteer 版本：</strong></p>
                 <pre><code><span class="code-string">'use strict'</span>
 
-<span class="code-keyword">import</span> { lightpanda } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
-<span class="code-keyword">import</span> puppeteer <span class="code-keyword">from</span> <span class="code-string">'puppeteer-core'</span>;
+<span class="code-keyword">import</span> { CDPServer } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>
+<span class="code-keyword">import</span> puppeteer <span class="code-keyword">from</span> <span class="code-string">'puppeteer-core'</span>
 
-<span class="code-keyword">const</span> lpdopts = {
-  host: <span class="code-string">'127.0.0.1'</span>,
-  port: <span class="code-number">9222</span>,
-};
+<span class="code-comment">// 在本地空闲端口启动 Lightpanda</span>
+<span class="code-keyword">const</span> server = <span class="code-keyword">await</span> CDPServer.launch()
+<span class="code-keyword">const</span> browser = <span class="code-keyword">await</span> puppeteer.connect({
+  browserWSEndpoint: server.wsEndpoint,
+})
 
-<span class="code-keyword">const</span> puppeteeropts = {
-  browserWSEndpoint: <span class="code-string">'ws://'</span> + lpdopts.host + <span class="code-string">':'</span> + lpdopts.port,
-};
+<span class="code-keyword">const</span> context = <span class="code-keyword">await</span> browser.createBrowserContext()
+<span class="code-keyword">const</span> page = <span class="code-keyword">await</span> context.newPage()
 
-(<span class="code-keyword">async</span> () => {
-  <span class="code-comment">// 启动 Lightpanda 浏览器</span>
-  <span class="code-keyword">const</span> proc = <span class="code-keyword">await</span> lightpanda.serve(lpdopts);
+<span class="code-keyword">await</span> page.goto(<span class="code-string">'https://quotes.toscrape.com/js/'</span>)
 
-  <span class="code-comment">// 连接 Puppeteer</span>
-  <span class="code-keyword">const</span> browser = <span class="code-keyword">await</span> puppeteer.connect(puppeteeropts);
-  <span class="code-keyword">const</span> context = <span class="code-keyword">await</span> browser.createBrowserContext();
-  <span class="code-keyword">const</span> page = <span class="code-keyword">await</span> context.newPage();
+<span class="code-keyword">const</span> quote = <span class="code-keyword">await</span> page.$eval(<span class="code-string">'.quote .text'</span>, el =&gt; el.textContent)
+console.log(quote)
 
-  <span class="code-comment">// 访问页面</span>
-  <span class="code-keyword">await</span> page.goto(<span class="code-string">"https://en.wikipedia.org/wiki/Web_browser"</span>);
+<span class="code-keyword">await</span> page.close()
+<span class="code-keyword">await</span> context.close()
+<span class="code-keyword">await</span> browser.disconnect()
+<span class="code-keyword">await</span> server.close()</code></pre>
 
-  <span class="code-comment">// 提取链接</span>
-  <span class="code-keyword">const</span> reflist = <span class="code-keyword">await</span> page.evaluate(() => {
-    <span class="code-keyword">return</span> Array.from(document.querySelectorAll(<span class="code-string">'.references a.external'</span>)).map(row => {
-      <span class="code-keyword">return</span> row.getAttribute(<span class="code-string">'href'</span>);
-    });
-  });
+                <p><strong>Playwright 版本：</strong></p>
+                <pre><code><span class="code-keyword">import</span> { CDPServer } <span class="code-keyword">from</span> <span class="code-string">'@lightpanda/browser'</span>;
+<span class="code-keyword">import</span> { chromium } <span class="code-keyword">from</span> <span class="code-string">'playwright-core'</span>;
 
-  console.log(<span class="code-string">"所有参考链接"</span>, reflist);
+<span class="code-keyword">const</span> server = <span class="code-keyword">await</span> CDPServer.launch();
+<span class="code-keyword">const</span> browser = <span class="code-keyword">await</span> chromium.connectOverCDP(server.wsEndpoint);
 
-  <span class="code-comment">// 清理</span>
-  <span class="code-keyword">await</span> page.close();
-  <span class="code-keyword">await</span> context.close();
-  <span class="code-keyword">await</span> browser.disconnect();
-  proc.kill();
-})();</code></pre>
+<span class="code-keyword">const</span> context = <span class="code-keyword">await</span> browser.newContext({});
+<span class="code-keyword">const</span> page = <span class="code-keyword">await</span> context.newPage();
+
+<span class="code-keyword">await</span> page.goto(<span class="code-string">'https://quotes.toscrape.com/js/'</span>);
+
+<span class="code-keyword">const</span> quote = <span class="code-keyword">await</span> page.locator(<span class="code-string">'.quote .text'</span>).first().textContent();
+console.log(quote);
+
+<span class="code-keyword">await</span> page.close();
+<span class="code-keyword">await</span> context.close();
+<span class="code-keyword">await</span> browser.close();
+<span class="code-keyword">await</span> server.close();</code></pre>
 
                 <p>运行脚本：</p>
                 <pre><code>node index.js</code></pre>
+
+                <p>如需传递 <code>serve</code> 参数，请写在 <code>args</code> 中，例如 <code>CDPServer.launch({ args: ['--obey-robots'] })</code>。</p>
             </div>
         </div>
 
         <div id="cli" class="docs-content">
             <div class="docs-section">
                 <h3>命令行使用</h3>
-                
-                <h4>抓取 URL</h4>
-                <pre><code>./lightpanda fetch --obey_robots --log_format pretty --log_level info https://demo-browser.lightpanda.io/campfire-commerce/</code></pre>
 
-                <h4>启动 CDP 服务器</h4>
-                <pre><code>./lightpanda serve --obey_robots --log_format pretty --log_level info --host 127.0.0.1 --port 9222</code></pre>
+                <h4>抓取 URL（fetch）</h4>
+                <pre><code>lightpanda fetch --obey-robots --log-level info --dump html https://demo-browser.lightpanda.io/campfire-commerce/</code></pre>
+                <p><code>--dump</code> 支持 <code>html</code>、<code>markdown</code>、<code>png</code>、<code>pdf</code>、<code>structured_data</code>、<code>wpt</code>；<code>--wait-until</code>、<code>--wait-ms</code>、<code>--wait-selector</code>、<code>--wait-script</code> 控制转储前的等待。</p>
+
+                <h4>启动 CDP 服务器（serve）</h4>
+                <pre><code>lightpanda serve --obey-robots --log-format pretty --log-level info --host 127.0.0.1 --port 9222</code></pre>
+                <p>默认使用 CDP；<code>--protocol webdriver</code> 改为 WebDriver / BiDi；<code>--unix-socket /path/lightpanda.sock</code> 可监听 Unix 域套接字。</p>
+
+                <h4>Agent / MCP / 脚本</h4>
+                <pre><code>lightpanda agent
+lightpanda mcp
+lightpanda run script.js</code></pre>
 
                 <h4>环境变量</h4>
                 <p><code>LIGHTPANDA_DISABLE_TELEMETRY</code> - 禁用数据收集</p>
                 <pre><code>export LIGHTPANDA_DISABLE_TELEMETRY=true
-./lightpanda serve --host 127.0.0.1 --port 9222</code></pre>
+lightpanda serve --host 127.0.0.1 --port 9222</code></pre>
+            </div>
+        </div>
+
+        <div id="agent" class="docs-content">
+            <div class="docs-section">
+                <h3>Agent 模式与 MCP</h3>
+
+                <h4>Agent 模式</h4>
+                <p>用自然语言或斜杠命令驱动浏览器，agent 与浏览器运行在同一进程中：</p>
+                <pre><code>lightpanda agent
+lightpanda agent --task "top story on news.ycombinator.com?"
+lightpanda agent --no-llm</code></pre>
+                <p>支持的提供商包括 Anthropic、OpenAI、Gemini、Vertex AI、Mistral、Hugging Face、Vercel AI Gateway、OpenRouter、Ollama 等。在 REPL 中用 <code>/save script.js</code> 保存会话，再通过 <code>lightpanda run script.js</code> 无 LLM 重放。</p>
+
+                <h4>MCP 服务器</h4>
+                <pre><code>lightpanda mcp</code></pre>
+                <p>添加到 MCP 配置：</p>
+                <pre><code>{
+  "mcpServers": {
+    "lightpanda": {
+      "command": "/path/to/lightpanda",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+                <p>使用 <code>lightpanda mcp --port 9223</code> 提供 HTTP 传输，每个连接拥有独立浏览会话；<code>--tools goto,tree,click</code> 可限制暴露的工具。</p>
+
+                <h4>Agent Skill</h4>
+                <pre><code>npx skills add lightpanda-io/agent-skill</code></pre>
             </div>
         </div>
 
@@ -1206,34 +1288,39 @@ pnpm add @lightpanda/browser</code></pre>
                 
                 <h4>已实现的核心功能</h4>
                 <ul>
+                    <li>✅ CORS</li>
                     <li>✅ HTTP 加载器（Libcurl）</li>
                     <li>✅ HTML 解析器（html5ever）</li>
                     <li>✅ DOM 树</li>
                     <li>✅ JavaScript 支持（V8 引擎）</li>
                     <li>✅ DOM APIs</li>
                     <li>✅ Ajax（XHR API、Fetch API）</li>
-                    <li>✅ DOM 输出</li>
+                    <li>✅ DOM 与 Markdown 输出</li>
                     <li>✅ CDP/WebSocket 服务器</li>
                     <li>✅ 点击操作、表单输入</li>
                     <li>✅ Cookies、自定义 HTTP 头部</li>
                     <li>✅ 代理支持、网络拦截</li>
-                    <li>✅ 遵守 robots.txt</li>
+                    <li>✅ 遵守 robots.txt（--obey-robots）</li>
+                    <li>✅ CDP 与 WebDriver Bidi</li>
+                    <li>✅ 广告拦截器</li>
+                    <li>✅ 为 agent 构建的布局（持续改进中）</li>
                 </ul>
 
                 <h4>技术栈</h4>
                 <ul>
-                    <li><strong>Zig 0.15.2</strong> - 主要编程语言</li>
+                    <li><strong>Zig 0.17.0</strong> - 主要编程语言</li>
                     <li><strong>V8 引擎</strong> - JavaScript 执行</li>
                     <li><strong>Libcurl</strong> - HTTP 请求</li>
                     <li><strong>html5ever</strong> - HTML 解析</li>
                 </ul>
 
                 <h4>从源码构建</h4>
-                <pre><code>zig build run
-
-<span class="code-comment"># 或者使用 Make</span>
+                <pre><code>make download-v8
 make build
-make test</code></pre>
+make test
+
+<span class="code-comment"># 或直接使用 zig</span>
+zig build run</code></pre>
             </div>
         </div>
     </section>
