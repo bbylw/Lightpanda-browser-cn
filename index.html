@@ -6,7 +6,9 @@
     <title>Lightpanda - 为机器构建的 AI 原生浏览器</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <meta name="theme-color" content="#08090b">
+    <meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+    <meta name="description" content="Lightpanda 是专为 AI Agent、LLM 训练和 Web 自动化构建的 AI 原生无头浏览器，比 Chrome 快 9 倍、内存占用少 16 倍，即时启动。">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐼</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
@@ -73,6 +75,30 @@
         :focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 3px;
+        }
+
+        .skip-link {
+            position: fixed;
+            top: 0.75rem;
+            left: 0.75rem;
+            z-index: 1200;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #1a1204;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transform: translateY(-160%);
+            transition: transform 0.2s var(--ease);
+        }
+
+        .skip-link:focus {
+            transform: translateY(0);
+        }
+
+        main:focus {
+            outline: none;
         }
 
         ::-webkit-scrollbar {
@@ -148,6 +174,13 @@
             justify-content: center;
             font-size: 1.1rem;
             box-shadow: 0 6px 18px -8px rgba(245, 166, 35, 0.7);
+            transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+        }
+
+        @media (hover: hover) {
+            .logo:hover .logo-icon {
+                transform: rotate(-6deg) scale(1.06);
+            }
         }
 
         .nav-links {
@@ -159,6 +192,7 @@
 
         .nav-links a {
             position: relative;
+            padding-block: 0.55rem;
             color: var(--text-secondary);
             text-decoration: none;
             font-size: 0.875rem;
@@ -175,7 +209,7 @@
             position: absolute;
             left: 0;
             right: 0;
-            bottom: -6px;
+            bottom: 0;
             height: 1px;
             background: var(--accent);
             transform: scaleX(0);
@@ -459,6 +493,12 @@
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
         }
 
+        @media (min-width: 1080px) {
+            .features-grid--four {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
         .performance-grid {
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
         }
@@ -556,6 +596,11 @@
             margin-bottom: 1rem;
         }
 
+        .feature-number--icon {
+            font-size: 2.25rem;
+            opacity: 1;
+        }
+
         .feature-card h3 {
             font-size: 1.28rem;
             letter-spacing: -0.01em;
@@ -566,6 +611,12 @@
             color: var(--text-secondary);
             font-size: 0.94rem;
             margin-bottom: 1.15rem;
+        }
+
+        .problem-card p,
+        .feature-card p,
+        .testimonial-card > p {
+            text-wrap: pretty;
         }
 
         .feature-list {
@@ -742,6 +793,10 @@
 
         /* Copy button */
         .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
             font-family: var(--font-sans);
             font-size: 0.72rem;
             font-weight: 600;
@@ -751,7 +806,11 @@
             border-radius: 6px;
             padding: 0.32rem 0.65rem;
             cursor: pointer;
-            transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+            transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.96);
         }
 
         .copy-btn:hover {
@@ -888,7 +947,7 @@
             max-width: var(--container);
             margin: 0 auto 3rem;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: clamp(1.5rem, 4vw, 3rem);
         }
 
@@ -970,6 +1029,10 @@
 
             .comparison {
                 gap: 1.75rem;
+            }
+
+            .footer-content {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
@@ -1061,6 +1124,182 @@
             }
         }
 
+        @media (max-width: 520px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 1.75rem;
+            }
+        }
+
+        /* Light color scheme */
+        @media (prefers-color-scheme: light) {
+            :root {
+                color-scheme: light;
+                --bg-primary: #faf8f4;
+                --bg-secondary: #f1ede6;
+                --bg-card: #ffffff;
+                --bg-elevated: #ffffff;
+                --text-primary: #16181c;
+                --text-secondary: #4b5159;
+                --text-muted: #6b7280;
+                --accent: #a35f00;
+                --accent-hover: #834c00;
+                --accent-soft: rgba(163, 95, 0, 0.10);
+                --accent-border: rgba(163, 95, 0, 0.28);
+                --border: #e6e0d6;
+                --border-strong: #d3cabd;
+                --success: #157347;
+                --success-soft: rgba(21, 115, 71, 0.10);
+            }
+
+            body {
+                background:
+                    radial-gradient(1000px 480px at 50% -180px, rgba(163, 95, 0, 0.10), transparent 65%),
+                    var(--bg-primary);
+            }
+
+            ::selection {
+                background: rgba(163, 95, 0, 0.22);
+                color: #16181c;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: #cfc7ba;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #b9b0a2;
+            }
+
+            .code-content::-webkit-scrollbar-thumb {
+                background: #333b45;
+                background-clip: content-box;
+            }
+
+            nav {
+                background: rgba(250, 248, 244, 0.88);
+                border-bottom-color: rgba(22, 24, 28, 0.08);
+            }
+
+            nav.scrolled {
+                background: rgba(250, 248, 244, 0.97);
+                box-shadow: 0 12px 32px -26px rgba(22, 24, 28, 0.45);
+            }
+
+            .nav-cta,
+            .nav-cta:hover {
+                color: #ffffff !important;
+            }
+
+            .skip-link {
+                color: #ffffff;
+            }
+
+            .hero::before {
+                background: radial-gradient(circle, rgba(163, 95, 0, 0.14) 0%, rgba(163, 95, 0, 0.05) 40%, transparent 68%);
+            }
+
+            .hero::after {
+                background-image:
+                    linear-gradient(rgba(22, 24, 28, 0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(22, 24, 28, 0.05) 1px, transparent 1px);
+            }
+
+            .hero-badge {
+                background: rgba(255, 255, 255, 0.72);
+            }
+
+            .hero h1 .highlight {
+                background: linear-gradient(110deg, #a35f00 10%, #d98a12 50%, #a35f00 90%);
+                background-size: 220% 100%;
+                -webkit-background-clip: text;
+                background-clip: text;
+            }
+
+            .btn-primary {
+                background: linear-gradient(180deg, #a86200 0%, #965800 100%);
+                color: #ffffff;
+                box-shadow: 0 12px 26px -14px rgba(163, 95, 0, 0.55);
+            }
+
+            .btn-primary:hover {
+                background: linear-gradient(180deg, #965800 0%, #7f4a00 100%);
+                box-shadow: 0 16px 30px -14px rgba(163, 95, 0, 0.6);
+            }
+
+            .btn-primary:focus-visible {
+                outline-color: #16181c;
+            }
+
+            .btn-secondary {
+                background: #ffffff;
+            }
+
+            .btn-secondary:hover {
+                background: #f6f2eb;
+                border-color: #c3b9aa;
+            }
+
+            .problem-card,
+            .feature-card,
+            .performance-card,
+            .testimonial-card {
+                background: #ffffff;
+                border-color: var(--border);
+                box-shadow: 0 1px 2px rgba(22, 24, 28, 0.04), 0 14px 30px -26px rgba(22, 24, 28, 0.3);
+            }
+
+            .comparison-bar.chrome {
+                background: linear-gradient(180deg, #ded8cd 0%, #c9c1b3 100%);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            }
+
+            .problems,
+            .performance,
+            .testimonials {
+                background: linear-gradient(180deg, var(--bg-secondary) 0%, #f7f3ec 100%);
+            }
+
+            .code-section {
+                border-color: #1f242b;
+                box-shadow: 0 30px 60px -46px rgba(22, 24, 28, 0.45);
+            }
+
+            .code-header {
+                border-bottom-color: #232830;
+            }
+
+            .code-section .copy-btn {
+                color: #aab3bf;
+                border-color: #333b45;
+            }
+
+            .testimonial-avatar {
+                background: linear-gradient(135deg, #b26a00, #8a5000);
+                color: #ffffff;
+            }
+
+            footer {
+                background: linear-gradient(180deg, #f1ede6 0%, #faf8f4 100%);
+            }
+
+            .footer-section a:hover {
+                color: var(--accent-hover);
+            }
+        }
+
+        @media (prefers-color-scheme: light) and (hover: hover) {
+            .problem-card:hover,
+            .feature-card:hover,
+            .testimonial-card:hover {
+                box-shadow: 0 22px 40px -28px rgba(22, 24, 28, 0.35), 0 0 0 1px rgba(163, 95, 0, 0.08);
+            }
+
+            .performance-card:hover {
+                box-shadow: 0 22px 40px -28px rgba(22, 24, 28, 0.3);
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             html {
                 scroll-behavior: auto;
@@ -1077,22 +1316,26 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
     <!-- Navigation -->
-    <nav>
+    <nav aria-label="主导航">
         <div class="nav-container">
             <a href="#" class="logo">
-                <div class="logo-icon">🐼</div>
+                <div class="logo-icon" aria-hidden="true">🐼</div>
                 Lightpanda
             </a>
             <ul class="nav-links">
                 <li><a href="#features">特性</a></li>
                 <li><a href="#performance">性能</a></li>
                 <li><a href="https://lightpanda.io/docs/" target="_blank" rel="noopener">文档</a></li>
-                <li><a href="https://github.com/lightpanda-io/browser" target="_blank">GitHub</a></li>
+                <li><a href="https://github.com/lightpanda-io/browser" target="_blank" rel="noopener">GitHub</a></li>
                 <li><a href="https://lightpanda.io/docs/" target="_blank" rel="noopener" class="nav-cta">开始使用</a></li>
             </ul>
         </div>
     </nav>
+
+    <main id="main" tabindex="-1">
 
     <!-- Hero Section -->
     <section class="hero">
@@ -1124,7 +1367,7 @@
         </div>
         <div class="hero-cta">
             <a href="https://lightpanda.io/docs/" target="_blank" rel="noopener" class="btn btn-primary">开始使用</a>
-            <a href="https://github.com/lightpanda-io/browser" target="_blank" class="btn btn-secondary">查看 GitHub</a>
+            <a href="https://github.com/lightpanda-io/browser" target="_blank" rel="noopener" class="btn btn-secondary">查看 GitHub</a>
         </div>
     </section>
 
@@ -1136,7 +1379,7 @@
         </div>
         <div class="problems-grid">
             <div class="problem-card">
-                <div class="problem-icon">☁️</div>
+                <div class="problem-icon" aria-hidden="true">☁️</div>
                 <h3>Chrome 不是为云而生</h3>
                 <p>在云端运行 Chrome 既昂贵又缓慢。</p>
                 <ul>
@@ -1146,7 +1389,7 @@
                 </ul>
             </div>
             <div class="problem-card">
-                <div class="problem-icon">⏱️</div>
+                <div class="problem-icon" aria-hidden="true">⏱️</div>
                 <h3>浏览器缓慢且脆弱</h3>
                 <p>实时自动化不应该等待浏览器。</p>
                 <ul>
@@ -1156,7 +1399,7 @@
                 </ul>
             </div>
             <div class="problem-card">
-                <div class="problem-icon">🔒</div>
+                <div class="problem-icon" aria-hidden="true">🔒</div>
                 <h3>共享状态是安全风险</h3>
                 <p>自动化需要隔离的环境。</p>
                 <ul>
@@ -1174,7 +1417,7 @@
             <h2>AI Agent 值得好 100 倍的浏览器</h2>
             <p>从头开始构建，专注于性能和可靠性</p>
         </div>
-        <div class="features-grid">
+        <div class="features-grid features-grid--four">
             <div class="feature-card">
                 <div class="feature-number">01</div>
                 <h3>从零构建</h3>
@@ -1284,7 +1527,7 @@
         </div>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-number">🕷️</div>
+                <div class="feature-number feature-number--icon" aria-hidden="true">🕷️</div>
                 <h3>大规模爬虫</h3>
                 <p>处理资源密集型的网页抓取任务。</p>
                 <ul class="feature-list">
@@ -1294,7 +1537,7 @@
                 </ul>
             </div>
             <div class="feature-card">
-                <div class="feature-number">🤖</div>
+                <div class="feature-number feature-number--icon" aria-hidden="true">🤖</div>
                 <h3>构建 AI Agent</h3>
                 <p>为 AI Agent 赋予 Web 能力。</p>
                 <ul class="feature-list">
@@ -1304,7 +1547,7 @@
                 </ul>
             </div>
             <div class="feature-card">
-                <div class="feature-number">⚡</div>
+                <div class="feature-number feature-number--icon" aria-hidden="true">⚡</div>
                 <h3>自动化任何网站</h3>
                 <p>将任何网站转换为程序化接口。</p>
                 <ul class="feature-list">
@@ -1455,6 +1698,8 @@ console.<span class="code-function">log</span>(quote);
         </div>
     </section>
 
+    </main>
+
     <!-- Footer -->
     <footer>
         <div class="footer-content">
@@ -1478,16 +1723,16 @@ console.<span class="code-function">log</span>(quote);
             <div class="footer-section">
                 <h4>社区</h4>
                 <ul>
-                    <li><a href="https://github.com/lightpanda-io/browser/issues" target="_blank">Issues</a></li>
-                    <li><a href="https://github.com/lightpanda-io/browser/discussions" target="_blank">Discussions</a></li>
-                    <li><a href="https://x.com/lightpanda_io" target="_blank">X / Twitter</a></li>
+                    <li><a href="https://github.com/lightpanda-io/browser/issues" target="_blank" rel="noopener">Issues</a></li>
+                    <li><a href="https://github.com/lightpanda-io/browser/discussions" target="_blank" rel="noopener">Discussions</a></li>
+                    <li><a href="https://x.com/lightpanda_io" target="_blank" rel="noopener">X / Twitter</a></li>
                 </ul>
             </div>
             <div class="footer-section">
                 <h4>公司</h4>
                 <ul>
-                    <li><a href="https://lightpanda.io" target="_blank">官方网站</a></li>
-                    <li><a href="https://lightpanda.io/privacy-policy" target="_blank">隐私政策</a></li>
+                    <li><a href="https://lightpanda.io" target="_blank" rel="noopener">官方网站</a></li>
+                    <li><a href="https://lightpanda.io/privacy-policy" target="_blank" rel="noopener">隐私政策</a></li>
                     <li><a href="mailto:contact@lightpanda.io">联系我们</a></li>
                 </ul>
             </div>
@@ -1495,9 +1740,9 @@ console.<span class="code-function">log</span>(quote);
         <div class="footer-bottom">
             <p>Copyright © 2026 Lightpanda - All rights reserved</p>
             <div class="footer-links">
-                <a href="https://lightpanda.io/privacy-policy" target="_blank">隐私政策</a>
-                <a href="https://lightpanda.io" target="_blank">官方网站</a>
-                <a href="https://github.com/lightpanda-io/browser" target="_blank">GitHub</a>
+                <a href="https://lightpanda.io/privacy-policy" target="_blank" rel="noopener">隐私政策</a>
+                <a href="https://lightpanda.io" target="_blank" rel="noopener">官方网站</a>
+                <a href="https://github.com/lightpanda-io/browser" target="_blank" rel="noopener">GitHub</a>
             </div>
         </div>
     </footer>
@@ -1509,7 +1754,7 @@ console.<span class="code-function">log</span>(quote);
             var nav = document.querySelector('nav');
 
             // Smooth scroll with fixed-header offset handled by scroll-padding
-            document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+            document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach(function (anchor) {
                 anchor.addEventListener('click', function (event) {
                     var href = this.getAttribute('href');
                     if (href === '#') {
