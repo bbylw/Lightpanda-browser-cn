@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Lightpanda 浏览器</h1>
 <p align="center">
-<strong>专为 AI 代理和自动化从头构建的无头浏览器。</strong><br>
+<strong>专为 AI Agent 和自动化从头构建的无头浏览器。</strong><br>
 不是 Chromium 的分支，不是 WebKit 的补丁。一个全新的浏览器，用 Zig 编写。<br>
 比 Chromium 轻 16 倍，快 9 倍。
 </p>
@@ -38,9 +38,9 @@
 ## 快速开始
 
 > [!TIP]
-> 正在使用 Claude Code、Codex、Cursor 或其他编码代理？添加
-> [Lightpanda skill](https://github.com/lightpanda-io/agent-skill)：代理会安装
-> Lightpanda 并选择合适的接口（MCP、`fetch`、CDP 或 agent 模式）。
+> 正在使用 Claude Code、Codex、Cursor 或其他编码 Agent？添加
+> [Lightpanda skill](https://github.com/lightpanda-io/agent-skill)：Agent 会安装
+> Lightpanda 并选择合适的接口（MCP、`fetch`、CDP 或 Agent 模式）。
 >
 > ```console
 > npx skills add lightpanda-io/agent-skill

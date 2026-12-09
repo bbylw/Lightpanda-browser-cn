@@ -2,7 +2,7 @@
 
 ## 什么是 Lightpanda？
 
-Lightpanda 是一款为自动化和 AI 代理从头构建的 AI 原生无头浏览器，适用于爬虫、抓取、测试，以及需要与动态网页交互的 agent。它不是 Chromium、Blink 或 WebKit 的分支：它是一个全新的浏览器，用 Zig 编写。
+Lightpanda 是一款为自动化和 AI Agent 从头构建的 AI 原生无头浏览器，适用于爬虫、抓取、测试，以及需要与动态网页交互的 Agent。它不是 Chromium、Blink 或 WebKit 的分支：它是一个全新的浏览器，用 Zig 编写。
 
 Lightpanda 跳过将页面绘制到屏幕，并围绕自动化构建其他一切：JavaScript 执行、DOM，以及脚本所需的 Web API。结果是执行速度比无头 Chrome 快约 **9 倍**，峰值内存少约 **16 倍**。
 
@@ -14,7 +14,7 @@ Lightpanda 在您已经熟悉的接口上工作：
 
 除此之外，Lightpanda 还提供 `lightpanda agent`，它与浏览器运行在同一进程中，直接驱动浏览器。您可以先用自然语言或斜杠命令描述任务，再把结果导出为 PandaScript——一段普通 JavaScript，运行时不需要 LLM 和 API 密钥。
 
-适用于 AI 代理、LLM 训练、网页抓取和测试的快速 Web 自动化：
+适用于 AI Agent、LLM 训练、网页抓取和测试的快速 Web 自动化：
 
 - **超低内存占用**：比无头 Chrome 少约 16 倍
 - **超快执行速度**：比无头 Chrome 快约 9 倍
